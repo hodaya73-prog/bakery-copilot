@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 from . import auth, limits, security
 from .agent import get_model_client, run_turn
 from .config import ROOT, settings
-from .db import Conversation, Message, SessionLocal, engine, get_db, init_db
+from .db import Conversation, Message, SessionLocal, engine, get_db, init_db, utc_iso
 from .digest import build_digest, send_digest
 from .tools.invoices import recent_invoices
 
@@ -171,7 +171,7 @@ def list_conversations(request: Request, db: Session = Depends(get_db)):
     user = auth.current_user(request, db)
     rows = db.scalars(select(Conversation).where(Conversation.user_id == user.id)
                       .order_by(Conversation.updated_at.desc()).limit(100)).all()
-    return [{"id": c.id, "title": c.title, "updated_at": c.updated_at.isoformat(timespec="seconds")} for c in rows]
+    return [{"id": c.id, "title": c.title, "updated_at": utc_iso(c.updated_at)} for c in rows]
 
 
 @app.get("/api/conversations/{conversation_id}/messages")
@@ -182,7 +182,7 @@ def list_messages(conversation_id: int, request: Request, db: Session = Depends(
         raise HTTPException(404, "Conversation not found.")
     rows = db.scalars(select(Message).where(Message.conversation_id == conv.id).order_by(Message.id)).all()
     return [{"id": m.id, "role": m.role, "content": m.content, "has_image": m.has_image,
-             "created_at": m.created_at.isoformat(timespec="seconds")} for m in rows]
+             "created_at": utc_iso(m.created_at)} for m in rows]
 
 
 @app.post("/api/chat")

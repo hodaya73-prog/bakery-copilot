@@ -76,22 +76,29 @@ check("bold, italic, inline code", () => {
   assert.match(html, /<code>code<\/code>/);
 });
 check("headings", () => {
-  assert.match(render("## Title"), /<h2>Title<\/h2>/);
+  assert.match(render("## Title"), /<h2 dir="auto">Title<\/h2>/);
 });
 check("lists", () => {
-  assert.match(render("- a\n- b"), /<ul><li>a<\/li><li>b<\/li><\/ul>/);
-  assert.match(render("1. a\n2. b"), /<ol><li>a<\/li><li>b<\/li><\/ol>/);
+  assert.match(render("- a\n- b"), /<ul dir="auto"><li>a<\/li><li>b<\/li><\/ul>/);
+  assert.match(render("1. a\n2. b"), /<ol dir="auto"><li>a<\/li><li>b<\/li><\/ol>/);
 });
 check("tables", () => {
   const html = render("| Product | Revenue |\n|---|---|\n| Challah | 312 |\n| Rye | 40 |");
-  assert.match(html, /<table>/);
-  assert.match(html, /<th>Product<\/th>/);
-  assert.match(html, /<td>312<\/td>/);
-  assert.match(html, /<td>Rye<\/td>/);
+  assert.match(html, /<table dir="auto">/);
+  assert.match(html, /<th dir="auto">Product<\/th>/);
+  assert.match(html, /<td dir="auto">312<\/td>/);
+  assert.match(html, /<td dir="auto">Rye<\/td>/);
 });
 check("paragraphs and line breaks", () => {
-  assert.match(render("one\n\ntwo"), /<p>one<\/p>\s*<p>two<\/p>/);
+  assert.match(render("one\n\ntwo"), /<p dir="auto">one<\/p>\s*<p dir="auto">two<\/p>/);
   assert.match(render("line1\nline2"), /line1<br>line2/);
+});
+// QA-05: every text block decides its own direction, so Hebrew and English replies both read correctly.
+check("every text block carries dir=auto (code blocks do not)", () => {
+  const html = render("# H\n\npara\n\n- item\n\n> quote\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n```\ncode\n```");
+  for (const tag of ["h1", "p", "ul", "table", "th", "td"]) assert.match(html, new RegExp(`<${tag} dir="auto">`), tag);
+  assert.match(html, /<blockquote><p dir="auto">quote<\/p><\/blockquote>/);
+  assert.match(html, /<pre><code>code<\/code><\/pre>/);
 });
 check("special characters survive, escaped once", () => {
   const html = render("Revenue: ₪1,240 & more < 5 > 2");

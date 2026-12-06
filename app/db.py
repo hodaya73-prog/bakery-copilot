@@ -38,6 +38,16 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
+def utc_iso(value: datetime | None) -> str | None:
+    """A stored time (naive UTC) as ISO text that says it is UTC, so a browser converts it to local time
+    instead of reading it as local time (QA-04)."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc).isoformat(timespec="seconds")
+
+
 class Base(DeclarativeBase):
     pass
 

@@ -120,8 +120,17 @@ button:disabled { opacity: .5; cursor: default; filter: none; box-shadow: none; 
 .body { color: #2A1F17; font-size: 16px; font-weight: 600; line-height: 1.5; word-wrap: break-word; text-shadow: 0 0 6px rgba(255,255,255,.9); }
 .body p { margin: 0 0 6px; } .body p:last-child { margin-bottom: 0; }
 .body ul, .body ol { margin: 4px 0 6px 20px; padding: 0; }
-.body table { border-collapse: collapse; font-size: 13px; margin: 6px 0; }
-.body th, .body td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+/* headings, quotes, rules and code in a reply: the page's serif and palette, not the browser's defaults */
+.body h1, .body h2, .body h3, .body h4, .body h5, .body h6 { font-family: Georgia, "Times New Roman", serif; font-weight: 700; color: var(--ink); line-height: 1.25; margin: 10px 0 4px; }
+.body h1 { font-size: 21px; } .body h2 { font-size: 19px; } .body h3 { font-size: 17px; } .body h4, .body h5, .body h6 { font-size: 16px; }
+.body h1:first-child, .body h2:first-child, .body h3:first-child { margin-top: 0; }
+.body blockquote { margin: 6px 0; padding: 2px 12px; border-inline-start: 3px solid var(--honey); color: var(--muted); }
+.body blockquote p { margin: 0; }
+.body hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
+.body pre { margin: 6px 0; padding: 8px 10px; background: var(--bg-3); border-radius: 8px; overflow-x: auto; direction: ltr; text-align: left; }
+.body pre code { background: none; padding: 0; color: var(--ink); }
+.body table { border-collapse: collapse; font-size: 13px; margin: 6px 0; display: block; max-width: 100%; overflow-x: auto; }
+.body th, .body td { border: 1px solid var(--line); padding: 4px 8px; text-align: start; }
 .body th { background: var(--bg-1); color: var(--accent); }
 .body code { font-family: var(--mono); font-size: 13px; background: var(--bg-3); padding: 1px 5px; border-radius: 4px; color: var(--accent); }
 .body strong { color: #1A120B; font-weight: 800; }
@@ -149,8 +158,14 @@ button:disabled { opacity: .5; cursor: default; filter: none; box-shadow: none; 
 .attach { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 50%; cursor: pointer; background: rgba(255,255,255,.94); border: 1px solid #D9B77A; color: var(--accent); font-size: 17px; transition: all .15s; }
 .attach:hover { background: var(--bg-1); border-color: var(--accent); box-shadow: 0 6px 16px rgba(154,90,34,.18); }
 .composer .primary { height: 46px; padding: 0 28px; border-radius: 999px; font-family: Georgia, "Times New Roman", serif; font-size: 13px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; box-shadow: 0 6px 16px rgba(138,79,31,.28); }
-.attach input { display: none; }
-.attachment { margin: -14px 20px 12px; font-size: 12px; color: var(--good); font-weight: 700; }
+/* hidden to the eye but still reachable with Tab (display: none would remove it from the keyboard) */
+.attach { position: relative; }
+.attach input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.attach:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.attachment { margin: -14px 20px 12px; font-size: 12px; color: var(--good); font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.attachment.bad { color: var(--red); }
+.attachment button { padding: 0 6px; line-height: 1.4; font-size: 12px; }
+button:focus-visible, .hint:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---------- invoices panel ---------- */
 .panel { width: 380px; background: var(--bg-1); padding: 0 16px 16px; overflow-y: auto; box-shadow: -1px 0 0 var(--line); }
@@ -168,8 +183,10 @@ button:disabled { opacity: .5; cursor: default; filter: none; box-shadow: none; 
 ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-thumb { background: var(--bg-4); border-radius: 8px; } ::-webkit-scrollbar-track { background: transparent; }
 
 @media (max-width: 900px) {
-  .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .sidebar { flex-direction: row; align-items: center; overflow-x: auto; }
+  /* max-content, not auto: the sidebar scrolls sideways, and a scrolling grid item may shrink to 0 px under `auto` */
+  .app { grid-template-columns: 1fr; grid-template-rows: max-content minmax(0, 1fr); }
+  .sidebar { flex-direction: row; align-items: center; overflow-x: auto; scrollbar-width: none; }
+  .sidebar::-webkit-scrollbar { display: none; } /* it still scrolls sideways; the grey bar under the header was only noise */
   .brand { padding: 6px 14px; text-align: left; } .brand::after { display: none; } .brand strong { font-size: 30px; white-space: nowrap; } .brand small { display: none; }
   .sidebar > .primary { margin: 8px; width: auto; flex: none; white-space: nowrap; }
   .conversations { flex-direction: row; padding: 8px; } .conversations::before { display: none; }
@@ -181,7 +198,9 @@ button:disabled { opacity: .5; cursor: default; filter: none; box-shadow: none; 
   .main { background: var(--bg-2) url("pattern-mobile.svg") left center / auto 100% no-repeat; }
   .wordmark { top: 65%; }
   .composer { gap: 8px; padding: 10px 12px 16px; }
-  .composer textarea { padding: 12px 14px; font-size: 14px; }
+  /* 16 px: iOS Safari zooms the page in when a field smaller than that gets focus */
+  .composer textarea { padding: 12px 14px; font-size: 16px; }
+  .card input { font-size: 16px; }
   .composer .primary { padding: 0 16px; letter-spacing: .14em; }
   .attach { width: 42px; height: 42px; }
   .main::after { opacity: .6; background: url("croissant.png") right -64px bottom 13% / 78% auto no-repeat; }

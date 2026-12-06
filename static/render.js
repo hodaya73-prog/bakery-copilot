@@ -49,6 +49,10 @@
     return s.replace(/\u0000(\d+)\u0000/g, (_, i) => stash[Number(i)]);
   }
 
+  // Every text block picks its own direction from its first strong letter, so Hebrew and English replies both
+  // read correctly (code blocks stay left to right).
+  const DIR = ' dir="auto"';
+
   const FENCE = /^\s*```/;
   const HEADING = /^(#{1,6})\s+(.*)$/;
   const RULE = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
@@ -90,7 +94,7 @@
 
       const heading = HEADING.exec(line);
       if (heading) {
-        out.push("<h" + heading[1].length + ">" + inline(heading[2].trim()) + "</h" + heading[1].length + ">");
+        out.push("<h" + heading[1].length + DIR + ">" + inline(heading[2].trim()) + "</h" + heading[1].length + ">");
         i += 1;
         continue;
       }
@@ -102,8 +106,8 @@
         i += 2;
         const rows = [];
         while (i < lines.length && lines[i].trim() && lines[i].includes("|")) { rows.push(cells(lines[i])); i += 1; }
-        out.push("<table><thead><tr>" + head.map((c) => "<th>" + inline(c) + "</th>").join("") + "</tr></thead><tbody>" +
-          rows.map((r) => "<tr>" + r.map((c) => "<td>" + inline(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table>");
+        out.push("<table" + DIR + "><thead><tr>" + head.map((c) => "<th" + DIR + ">" + inline(c) + "</th>").join("") + "</tr></thead><tbody>" +
+          rows.map((r) => "<tr>" + r.map((c) => "<td" + DIR + ">" + inline(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table>");
         continue;
       }
 
@@ -113,21 +117,21 @@
         const items = [];
         while (i < lines.length && pattern.test(lines[i])) { items.push(pattern.exec(lines[i])[1]); i += 1; }
         const tag = ordered ? "ol" : "ul";
-        out.push("<" + tag + ">" + items.map((t) => "<li>" + inline(t) + "</li>").join("") + "</" + tag + ">");
+        out.push("<" + tag + DIR + ">" + items.map((t) => "<li>" + inline(t) + "</li>").join("") + "</" + tag + ">");
         continue;
       }
 
       if (QUOTE.test(line)) {
         const quoted = [];
         while (i < lines.length && QUOTE.test(lines[i])) { quoted.push(QUOTE.exec(lines[i])[1]); i += 1; }
-        out.push("<blockquote><p>" + quoted.map(inline).join("<br>") + "</p></blockquote>");
+        out.push("<blockquote><p" + DIR + ">" + quoted.map(inline).join("<br>") + "</p></blockquote>");
         continue;
       }
 
       const para = [line];
       i += 1;
       while (i < lines.length && lines[i].trim() && !startsBlock(lines, i)) { para.push(lines[i]); i += 1; }
-      out.push("<p>" + para.map(inline).join("<br>") + "</p>");
+      out.push("<p" + DIR + ">" + para.map(inline).join("<br>") + "</p>");
     }
     return out.join("");
   }

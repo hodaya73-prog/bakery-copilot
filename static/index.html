@@ -12,7 +12,7 @@
     <form id="login-form" class="card">
       <p class="kicker">BAKERY COPILOT</p>
       <h1 id="login-title">Sign in</h1>
-      <label>Your name<input id="login-name" name="name" autocomplete="username" required minlength="2" maxlength="40" placeholder="Dana"></label>
+      <label>Your name<input id="login-name" name="name" autocomplete="username" autofocus dir="auto" required minlength="2" maxlength="40" placeholder="Dana"></label>
       <label>Team password<input id="login-password" name="password" type="password" autocomplete="current-password" required></label>
       <button type="submit" class="primary">Enter</button>
       <p id="login-error" class="error" role="alert"></p>
@@ -50,10 +50,10 @@
           <input id="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
           <span>📎</span>
         </label>
-        <textarea id="input" rows="1" placeholder="Ask about sales, or attach an invoice…" required></textarea>
+        <textarea id="input" rows="1" dir="auto" maxlength="4000" placeholder="Ask about sales…"></textarea>
         <button id="send" type="submit" class="primary">Send</button>
       </form>
-      <p id="attachment" class="attachment hidden"></p>
+      <p id="attachment" class="attachment hidden"><span id="attachment-name"></span><button type="button" id="remove-image" class="ghost" aria-label="Remove the attached image" title="Remove the attached image">✕</button></p>
     </main>
 
     <aside id="invoices" class="panel hidden" aria-label="Recent invoices">

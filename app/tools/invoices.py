@@ -13,7 +13,7 @@ from datetime import date, datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..db import Invoice, Supplier
+from ..db import Invoice, Supplier, utc_iso
 
 FLAG_THRESHOLD = 5000.0  # spec.md §6
 _AMOUNT_RE = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?")
@@ -113,5 +113,5 @@ def _row(inv: Invoice) -> dict:
         "id": inv.id, "supplier": inv.supplier, "invoice_number": inv.invoice_number, "amount": inv.amount,
         "currency": inv.currency, "invoice_date": str(inv.invoice_date) if inv.invoice_date else None,
         "status": inv.status, "flagged": inv.flagged, "source_ref": inv.source_ref, "notes": inv.notes,
-        "created_at": inv.created_at.isoformat(timespec="seconds") if inv.created_at else None,
+        "created_at": utc_iso(inv.created_at),
     }
